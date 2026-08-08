@@ -270,8 +270,10 @@ class VoiceAgentTools:
     """Encapsulates all tools available to the AI Agent."""
     
     def __init__(self, tasks_file="tasks.json", memory_file="memory.json"):
-        self.tasks_file = tasks_file
-        self.memory_file = memory_file
+        # Resolve data path safely (e.g., use /tmp if root folder is read-only on serverless)
+        base_dir = Path("/tmp") if not os.access(".", os.W_OK) else Path(".")
+        self.tasks_file = base_dir / tasks_file
+        self.memory_file = base_dir / memory_file
         self.tasks = self._load_data(self.tasks_file, [])
         self.memories = self._load_data(self.memory_file, [])
 
@@ -280,12 +282,16 @@ class VoiceAgentTools:
             try:
                 with open(file_path, 'r') as f:
                     return json.load(f)
-            except: return default
+            except Exception:
+                return default
         return default
 
     def _save_data(self, file_path, data):
-        with open(file_path, 'w') as f:
-            json.dump(data, f, indent=2)
+        try:
+            with open(file_path, 'w') as f:
+                json.dump(data, f, indent=2)
+        except Exception as err:
+            logging.warning("Could not write to %s: %s", file_path, err)
 
     # --- To-Do Management Tools ---
 
@@ -397,7 +403,10 @@ def voice_chat():
     transcript_hint = (request.form.get("transcript") or "").strip()
     original_name = (audio_file.filename or "recording").strip() or "recording"
     suffix = os.path.splitext(original_name)[1].lower() or ".webm"
-    temp_path = f"input_audio{suffix}"
+    
+    import tempfile
+    temp_dir = tempfile.gettempdir()
+    temp_path = os.path.join(temp_dir, f"input_audio_{os.getpid()}{suffix}")
 
     try:
         audio_file.save(temp_path)
@@ -1010,9 +1019,10 @@ if __name__ == "__main__":
     print("\n" + "="*40)
     print("      ORINA VOICE AGENT STARTING")
     print("="*40)
-    print("Local URL: http://127.0.0.1:5001")
+    port = int(os.environ.get("PORT", 5001))
+    print(f"Local URL: http://127.0.0.1:{port}")
     print("API key: set GROQ_API_KEY in `.env` or your shell. Optional: GROQ_MODEL, GROQ_WHISPER_MODEL.")
     print("="*40 + "\n")
     
     # Run the server
-    app.run(host='0.0.0.0', port=5001, debug=False)
+    app.run(host='0.0.0.0', port=port, debug=False)
