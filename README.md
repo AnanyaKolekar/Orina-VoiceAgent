@@ -2,10 +2,19 @@
 
 <p align="center">
   <strong>Intelligence in every breath.</strong><br/>
-  A local web assistant that listens, thinks with Groq, and speaks—while keeping your tasks and memories close.
+  A web assistant that listens, thinks with Groq, and speaks—while keeping your tasks and memories close.
 </p>
 
+<p align="center">
+  <a href="https://orina-voiceagent.onrender.com" target="_blank">
+    <img src="https://img.shields.io/badge/Live%20Demo-Render-blue?style=for-the-badge&logo=render" alt="Live Demo on Render" />
+  </a>
+</p>
+
+> 🚀 **Live Demo:** [https://orina-voiceagent.onrender.com](https://orina-voiceagent.onrender.com)
+
 ---
+
 
 ## What is Orina?
 
@@ -125,6 +134,17 @@ python voice.py
 Open **[http://127.0.0.1:5001](http://127.0.0.1:5001)** in your browser (Chrome or Edge recommended for voice + captions).
 
 ---
+
+## 🚀 Deployment
+
+The project is configured for deployment on **Render**:
+
+- **Live URL:** [https://orina-voiceagent.onrender.com](https://orina-voiceagent.onrender.com)
+- **Start Command:** `gunicorn voice:app`
+- **Environment Variables Required:** `GROQ_API_KEY`
+
+---
+
 
 ## Environment variables
 
